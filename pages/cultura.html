@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cultura — Discover SV</title>
+  <link rel="stylesheet" href="../css/main.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet" />
+  <style>
+    .page-header {
+      background: linear-gradient(160deg, #1a1208 0%, #261a08 40%, #1a1208 100%);
+    }
+
+    .page-header::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 80%, rgba(201, 168, 76, 0.18) 0%, transparent 60%),
+        radial-gradient(ellipse at 20% 30%, rgba(91, 74, 46, 0.15) 0%, transparent 50%);
+    }
+
+    .filter-btn {
+      transition: all var(--transition);
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+      background: var(--gold) !important;
+      color: var(--dark) !important;
+      border-color: var(--gold) !important;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 40px;
+    }
+
+    .filter-btn {
+      padding: 8px 18px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .search-wrap {
+      margin-bottom: 20px;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      max-width: 420px;
+      padding: 12px 20px;
+      border-radius: 30px;
+      background: var(--dark-2);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.95rem;
+      font-family: 'DM Sans', sans-serif;
+      outline: none;
+      transition: border-color var(--transition);
+    }
+
+    .search-wrap input:focus {
+      border-color: var(--gold);
+    }
+
+    .search-wrap input::placeholder {
+      color: var(--text-muted);
+    }
+
+    section.content {
+      padding: 60px 0 100px;
+    }
+
+    .tip-banner {
+      background: linear-gradient(135deg, rgba(201, 168, 76, 0.1), rgba(91, 74, 46, 0.08));
+      border: 1px solid rgba(201, 168, 76, 0.2);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 48px;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .tip-banner span {
+      font-size: 1.5rem;
+    }
+
+    .tip-banner p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .tip-banner strong {
+      color: var(--text);
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav class="navbar scrolled" id="navbar">
+    <div class="nav-inner">
+      <a href="../index.html" class="logo">DISCOVER<span>SV</span></a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="../index.html">Inicio</a></li>
+        <li><a href="playas.html">Playas</a></li>
+        <li><a href="montanas.html">Montañas</a></li>
+        <li><a href="ciudades.html">Ciudades</a></li>
+        <li><a href="naturaleza.html">Naturaleza</a></li>
+        <li><a href="cultura.html" class="active">Cultura</a></li>
+        <li><a href="buscar.html" class="btn-search-nav">🔍 Buscar</a></li>
+      </ul>
+      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+
+  <header class="page-header">
+    <div class="container" style="position:relative;z-index:2;">
+      <span class="eyebrow">🎭 Cultura</span>
+      <h1>Cultura de <em>El Salvador</em></h1>
+      <p>Desde la bulliciosa capital hasta pueblos coloniales llenos de encanto. Las ciudades salvadoreñas combinan
+        historia, gastronomía y modernidad.</p>
+    </div>
+  </header>
+
+  <section class="content">
+    <div class="container">
+      <div class="tip-banner">
+        <span>🍽️</span>
+        <p><strong>Tip de viaje:</strong> La gastronomía salvadoreña es el corazón de sus ciudades. Las pupusas (plato
+          nacional), el caldo de res y los tamales son imprescindibles. Los mercados municipales son la mejor
+          experiencia gastronómica auténtica.</p>
+      </div>
+      <div class="search-wrap">
+        <input type="text" id="searchInput" placeholder="🔍 Buscar ciudad o pueblo…" />
+      </div>
+      <div class="filter-bar" id="filterBar">
+      <button class="filter-btn active" data-filter="todos">Todos</button>
+      <button class="filter-btn" data-filter="maya">🏛️ Ruinas Mayas</button>
+      <button class="filter-btn" data-filter="pueblo">🏘️ Pueblos</button>
+      <button class="filter-btn" data-filter="arte">🎨 Arte</button>
+    </div>
+      <div id="categoryMap"></div>
+      <div class="dest-grid" id="cardsContainer"></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <span class="logo">DISCOVER<em>SV</em></span>
+          <p>Tu guía turística digital de El Salvador.</p>
+        </div>
+        <div class="footer-links">
+          <h4>Destinos</h4>
+          <ul>
+            <li><a href="playas.html">Playas</a></li>
+            <li><a href="montanas.html">Montañas</a></li>
+            <li><a href="ciudades.html">Ciudades</a></li>
+            <li><a href="naturaleza.html">Naturaleza</a></li>
+            <li><a href="cultura.html">Cultura</a></li>
+          </ul>
+        </div>
+        <div class="footer-links">
+          <h4>Info</h4>
+          <ul>
+            <li><a href="../index.html">Inicio</a></li>
+            <li><a href="buscar.html">Buscar</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2024 Discover SV — Proyecto académico 🇸🇻</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/main.js"></script>
+  <script>
+    const ciudades = [
+  {
+    "name": "Joya de Cerén",
+    "emoji": "🏺",
+    "categoria": "Cultura",
+    "coords": [
+      13.8267,
+      -89.3414
+    ],
+    "bg": "linear-gradient(135deg,#3d2a0a,#2a1c06)",
+    "image": "imgcul/ceren.jpg",
+    "desc": "La Pompeya de América. Pueblo maya preservado por cenizas volcánicas. UNESCO.",
+    "tags": [
+      "UNESCO",
+      "Maya",
+      "600 d.C."
+    ],
+    "depto": "La Libertad",
+    "dificultad": "Fácil",
+    "epoca": "Todo el año",
+    "actividades": "Visita guiada, museo"
+  },
+  {
+    "name": "Tazumal",
+    "emoji": "⛩️",
+    "categoria": "Cultura",
+    "coords": [
+      13.9786,
+      -89.6744
+    ],
+    "bg": "linear-gradient(135deg,#2a1a0a,#1a1006)",
+    "image": "imgcul/tazumal.webp",
+    "desc": "Las ruinas precolombinas más importantes del país. Pirámide escalonada de 24 metros.",
+    "tags": [
+      "Pirámide",
+      "Maya",
+      "Museo"
+    ],
+    "depto": "Santa Ana (Chalchuapa)",
+    "dificultad": "Fácil",
+    "epoca": "Todo el año (mar-dom)",
+    "actividades": "Arqueología, museo, fotografía"
+  },
+  {
+    "name": "San Andrés",
+    "emoji": "🏛️",
+    "categoria": "Cultura",
+    "coords": [
+      13.7997,
+      -89.3872
+    ],
+    "bg": "linear-gradient(135deg,#1a2a3d,#0d1a2a)",
+    "image": "imgcul/andres.jpg",
+    "desc": "Capital de un señorío precolombino con pirámides y plaza ceremonial. Excavaciones activas.",
+    "tags": [
+      "Pirámides",
+      "Señorío",
+      "Museo"
+    ],
+    "depto": "La Libertad",
+    "dificultad": "Fácil",
+    "epoca": "Todo el año",
+    "actividades": "Arqueología, educativo"
+  },
+  {
+    "name": "MARTE",
+    "emoji": "🖼️",
+    "categoria": "Cultura",
+    "coords": [
+      13.6922,
+      -89.2431
+    ],
+    "bg": "linear-gradient(135deg,#0a0a2a,#06061a)",
+    "image": "imgcul/mm.jpg",
+    "desc": "Principal museo de arte de El Salvador. Arte moderno y contemporáneo salvadoreño.",
+    "tags": [
+      "Arte moderno",
+      "Museo",
+      "Exposiciones"
+    ],
+    "depto": "San Salvador",
+    "dificultad": "Fácil",
+    "epoca": "Mar–Dom",
+    "actividades": "Arte, exposiciones, talleres"
+  },
+  {
+    "name": "Ruta de las Flores",
+    "emoji": "🌸",
+    "categoria": "Cultura",
+    "coords": [
+      13.85,
+      -89.81
+    ],
+    "bg": "linear-gradient(135deg,#3d0a3d,#2a062a)",
+    "image": "imgcul/rutaF.jpg",
+    "desc": "36 km de arte, artesanías, café y flores a través de cinco encantadores pueblos.",
+    "tags": [
+      "Artesanías",
+      "Café",
+      "Flores"
+    ],
+    "depto": "Sonsonate/Ahuachapán",
+    "dificultad": "Fácil",
+    "epoca": "Todo el año",
+    "actividades": "Arte, gastronomía, naturaleza"
+  }
+];
+
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    setupFilter(ciudades, 'cardsContainer', 'searchInput', filterBtns);
+  </script>
+</body>
+
+</html>

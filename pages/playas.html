@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Playas — Discover SV</title>
+  <link rel="stylesheet" href="../css/main.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=DM+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet" />
+  <style>
+    .page-header {
+      background: linear-gradient(160deg, #1a1208 0%, #261a08 40%, #1a1208 100%);
+    }
+
+    .page-header::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 50% 80%, rgba(201, 168, 76, 0.18) 0%, transparent 60%),
+        radial-gradient(ellipse at 20% 30%, rgba(91, 74, 46, 0.15) 0%, transparent 50%);
+    }
+
+    .filter-btn {
+      transition: all var(--transition);
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+      background: var(--gold) !important;
+      color: var(--dark) !important;
+      border-color: var(--gold) !important;
+    }
+
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 40px;
+    }
+
+    .filter-btn {
+      padding: 8px 18px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-muted);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .search-wrap {
+      margin-bottom: 20px;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      max-width: 420px;
+      padding: 12px 20px;
+      border-radius: 30px;
+      background: var(--dark-2);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 0.95rem;
+      font-family: 'DM Sans', sans-serif;
+      outline: none;
+      transition: border-color var(--transition);
+    }
+
+    .search-wrap input:focus {
+      border-color: var(--gold);
+    }
+
+    .search-wrap input::placeholder {
+      color: var(--text-muted);
+    }
+
+    section.content {
+      padding: 60px 0 100px;
+    }
+
+    .tip-banner {
+      background: linear-gradient(135deg, rgba(201, 168, 76, 0.1), rgba(91, 74, 46, 0.08));
+      border: 1px solid rgba(201, 168, 76, 0.2);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      margin-bottom: 48px;
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .tip-banner span {
+      font-size: 1.5rem;
+    }
+
+    .tip-banner p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .tip-banner strong {
+      color: var(--text);
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav class="navbar scrolled" id="navbar">
+    <div class="nav-inner">
+      <a href="../index.html" class="logo">DISCOVER<span>SV</span></a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="../index.html">Inicio</a></li>
+        <li><a href="playas.html" class="active">Playas</a></li>
+        <li><a href="montanas.html">Montañas</a></li>
+        <li><a href="ciudades.html">Ciudades</a></li>
+        <li><a href="naturaleza.html">Naturaleza</a></li>
+        <li><a href="cultura.html">Cultura</a></li>
+        <li><a href="buscar.html" class="btn-search-nav">🔍 Buscar</a></li>
+      </ul>
+      <button class="hamburger" id="hamburger"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+
+  <header class="page-header">
+    <div class="container" style="position:relative;z-index:2;">
+      <span class="eyebrow">🌊 Playas</span>
+      <h1>Playas de <em>El Salvador</em></h1>
+      <p>Desde la bulliciosa capital hasta pueblos coloniales llenos de encanto. Las ciudades salvadoreñas combinan
+        historia, gastronomía y modernidad.</p>
+    </div>
+  </header>
+
+  <section class="content">
+    <div class="container">
+      <div class="tip-banner">
+        <span>🍽️</span>
+        <p><strong>Tip de viaje:</strong> La gastronomía salvadoreña es el corazón de sus ciudades. Las pupusas (plato
+          nacional), el caldo de res y los tamales son imprescindibles. Los mercados municipales son la mejor
+          experiencia gastronómica auténtica.</p>
+      </div>
+      <div class="search-wrap">
+        <input type="text" id="searchInput" placeholder="🔍 Buscar ciudad o pueblo…" />
+      </div>
+      <div class="filter-bar" id="filterBar">
+      <button class="filter-btn active" data-filter="todos">Todos</button>
+      <button class="filter-btn" data-filter="surf">🏄 Surf</button>
+      <button class="filter-btn" data-filter="familias">👨‍👩‍👧‍👦 Familiar</button>
+      <button class="filter-btn" data-filter="tranquila">🌅 Tranquila</button>
+    </div>
+      <div id="categoryMap"></div>
+      <div class="dest-grid" id="cardsContainer"></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-top">
+        <div class="footer-brand">
+          <span class="logo">DISCOVER<em>SV</em></span>
+          <p>Tu guía turística digital de El Salvador.</p>
+        </div>
+        <div class="footer-links">
+          <h4>Destinos</h4>
+          <ul>
+            <li><a href="playas.html">Playas</a></li>
+            <li><a href="montanas.html">Montañas</a></li>
+            <li><a href="ciudades.html">Ciudades</a></li>
+            <li><a href="naturaleza.html">Naturaleza</a></li>
+            <li><a href="cultura.html">Cultura</a></li>
+          </ul>
+        </div>
+        <div class="footer-links">
+          <h4>Info</h4>
+          <ul>
+            <li><a href="../index.html">Inicio</a></li>
+            <li><a href="buscar.html">Buscar</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2024 Discover SV — Proyecto académico 🇸🇻</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/main.js"></script>
+  <script>
+    const ciudades = [
+  {
+    "name": "El Tunco",
+    "emoji": "🏄",
+    "categoria": "Playas",
+    "coords": [
+      13.4936,
+      -89.382
+    ],
+    "bg": "linear-gradient(135deg,#0d3d6e,#0a2847)",
+    "image": "imgplayas/Tunco.jpg",
+    "desc": "El destino surf más famoso de El Salvador. Olas potentes y consistentes, rodeadas de rocas volcánicas.",
+    "desc2": "La Bocana es su famosa ola izquierda. Ambiente bohemio con hostales, bares y restaurantes.",
+    "tags": [
+      "Surf",
+      "Bohemio",
+      "Mochilero"
+    ],
+    "depto": "La Libertad",
+    "dificultad": "Intermedios/avanzados",
+    "epoca": "Nov–Abr",
+    "actividades": "Surf, snorkel, vida nocturna"
+  },
+  {
+    "name": "El Zonte",
+    "emoji": "🌊",
+    "categoria": "Playas",
+    "coords": [
+      13.4925,
+      -89.4357
+    ],
+    "bg": "linear-gradient(135deg,#0a2e50,#071e38)",
+    "image": "imgplayas/Zonte.webp",
+    "desc": "'Playa Bitcoin'. Ambiente hippie, ola izquierda ideal para intermedios y comunidad creativa.",
+    "desc2": "Primer lugar del mundo en adoptar Bitcoin como moneda de uso cotidiano.",
+    "tags": [
+      "Bitcoin",
+      "Surf",
+      "Hippie"
+    ],
+    "depto": "La Libertad",
+    "dificultad": "Principiantes-intermedios",
+    "epoca": "Oct–Mar",
+    "actividades": "Surf, yoga, arte"
+  },
+  {
+    "name": "La Costa del Sol",
+    "emoji": "🌴",
+    "categoria": "Playas",
+    "coords": [
+      13.3421,
+      -88.9818
+    ],
+    "bg": "linear-gradient(135deg,#1a4a2e,#0d2e1c)",
+    "image": "imgplayas/Csol.jpg",
+    "desc": "La playa más popular para familias. Aguas calmadas, 15 km de arena y variedad de servicios.",
+    "tags": [
+      "Familias",
+      "Accesible",
+      "Mariscos"
+    ],
+    "depto": "La Paz",
+    "dificultad": "Apta para todos",
+    "epoca": "Todo el año",
+    "actividades": "Natación, kayak, restaurantes"
+  },
+  {
+    "name": "El Cuco",
+    "emoji": "🌅",
+    "categoria": "Playas",
+    "coords": [
+      13.1719,
+      -88.1066
+    ],
+    "bg": "linear-gradient(135deg,#3d1a0a,#2a1108)",
+    "image": "imgplayas/cuco.jpg",
+    "desc": "Playa virgen del oriente. Aguas calmadas y tranquilidad lejos del turismo masificado.",
+    "tags": [
+      "Tranquila",
+      "Oriente",
+      "Virgen"
+    ],
+    "depto": "San Miguel",
+    "dificultad": "Apta para todos",
+    "epoca": "Nov–Mar",
+    "actividades": "Natación, pesca, descanso"
+  },
+  {
+    "name": "Los Cóbanos",
+    "emoji": "🐠",
+    "categoria": "Playas",
+    "coords": [
+      13.5284,
+      -89.8116
+    ],
+    "bg": "linear-gradient(135deg,#0d3a5c,#082539)",
+    "image": "imgplayas/cobanos.jpg",
+    "desc": "El único arrecife coralino de El Salvador. Ideal para snorkel y buceo.",
+    "tags": [
+      "Arrecife",
+      "Snorkel",
+      "Buceo"
+    ],
+    "depto": "Sonsonate",
+    "dificultad": "Intermedio",
+    "epoca": "Nov–Abr",
+    "actividades": "Snorkel, buceo"
+  },
+  {
+    "name": "Las Flores",
+    "emoji": "🌸",
+    "categoria": "Playas",
+    "coords": [
+      13.1673,
+      -88.0898
+    ],
+    "bg": "linear-gradient(135deg,#1e0a3d,#12062a)",
+    "image": "imgplayas/Pflores.jpg",
+    "desc": "Playa de clase mundial para el surf. Reconocida por revistas especializadas internacionales.",
+    "tags": [
+      "Surf mundial",
+      "Clase A",
+      "Exclusiva"
+    ],
+    "depto": "San Miguel",
+    "dificultad": "Avanzado",
+    "epoca": "Mar–Oct",
+    "actividades": "Surf de alta competencia"
+  },
+  {
+    "name": "El Espino",
+    "emoji": "🎣",
+    "categoria": "Playas",
+    "coords": [
+      13.1758,
+      -88.4503
+    ],
+    "bg": "linear-gradient(135deg,#1a3d1a,#0d2a0d)",
+    "image": "imgplayas/Espino.jpg",
+    "desc": "Playa de pesca artesanal. Los pescadores salen al amanecer en coloridas lanchas.",
+    "tags": [
+      "Pesca",
+      "Artesanal",
+      "Auténtico"
+    ],
+    "depto": "Usulután",
+    "dificultad": "Apta para todos",
+    "epoca": "Todo el año",
+    "actividades": "Pesca, gastronomía"
+  },
+  {
+    "name": "Mizata",
+    "emoji": "🏖️",
+    "categoria": "Playas",
+    "coords": [
+      13.5117,
+      -89.6019
+    ],
+    "bg": "linear-gradient(135deg,#0a2d0a,#061e06)",
+    "image": "imgplayas/mizata.jpg",
+    "desc": "Joya escondida entre acantilados y vegetación tropical. Semi-privada y prístina.",
+    "tags": [
+      "Escondida",
+      "Pura",
+      "Acantilados"
+    ],
+    "depto": "La Libertad/Sonsonate",
+    "dificultad": "Acceso moderado",
+    "epoca": "Nov–Abr",
+    "actividades": "Surf, senderismo"
+  },
+  {
+    "name": "Puerto La Libertad",
+    "emoji": "🦞",
+    "categoria": "Playas",
+    "coords": [
+      13.4891,
+      -89.3197
+    ],
+    "bg": "linear-gradient(135deg,#2a1a0a,#1a0f06)",
+    "image": "imgplayas/muelle.jpg",
+    "desc": "Puerto pesquero famoso por su malecón de mariscos y el mercado de pescadores.",
+    "tags": [
+      "Mariscos",
+      "Puerto",
+      "Gastronomía"
+    ],
+    "depto": "La Libertad",
+    "dificultad": "Fácil",
+    "epoca": "Todo el año",
+    "actividades": "Gastronomía, mercado"
+  },
+  {
+    "name": "Metalío",
+    "emoji": "🌋",
+    "categoria": "Playas",
+    "coords": [
+      13.5786,
+      -89.9231
+    ],
+    "bg": "linear-gradient(135deg,#3d1a3d,#2a0f2a)",
+    "image": "imgplayas/metalio.jpg",
+    "desc": "Arena volcánica gris con vistas al Volcán de Izalco. Atardeceres dramáticos únicos.",
+    "tags": [
+      "Volcán",
+      "Atardecer",
+      "Fotografía"
+    ],
+    "depto": "Sonsonate",
+    "dificultad": "Apta para todos",
+    "epoca": "Nov–Mar",
+    "actividades": "Fotografía, natación"
+  }
+];
+
+    const filterBtns = document.querySelectorAll('.filter-btn');
+    setupFilter(ciudades, 'cardsContainer', 'searchInput', filterBtns);
+  </script>
+</body>
+
+</html>
